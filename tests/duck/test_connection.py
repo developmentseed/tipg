@@ -8,6 +8,8 @@ from tipg.duck import DuckDBCatalogSettings, DuckDBSettings
 from tipg.duck.collections import _collection_index
 from tipg.duck.database import create_connection
 
+from .conftest import LANDMARKS_PARQUET
+
 duckdb = pytest.importorskip("duckdb")
 
 
@@ -48,17 +50,8 @@ def test_no_autoinstall(tmp_path):
     assert not list(tmp_path.iterdir())
 
 
-def test_on_connect_runs_before_sources(tmp_path, installed_spatial):
+def test_on_connect_runs_before_sources(installed_spatial):
     """on_connect runs after ATTACH and before sources are registered."""
-    path = tmp_path / "points.parquet"
-    seed = duckdb.connect()
-    seed.execute("LOAD spatial")
-    seed.execute(
-        f"COPY (SELECT range AS id, ST_Point(range, range) AS geom FROM range(5)) "
-        f"TO '{path}' (FORMAT parquet)"
-    )
-    seed.close()
-
     seen = []
 
     def setup(conn):
@@ -70,7 +63,9 @@ def test_on_connect_runs_before_sources(tmp_path, installed_spatial):
             "CREATE VIEW memory.main.extra AS SELECT 1 AS id, ST_Point(0, 0) AS geom"
         )
 
-    conn = create_connection(DuckDBSettings(sources={"points": str(path)}), setup)
+    conn = create_connection(
+        DuckDBSettings(sources={"points": LANDMARKS_PARQUET}), setup
+    )
     assert "points" not in seen
 
     ids = {col.id for col in _collection_index(conn, DuckDBCatalogSettings())}

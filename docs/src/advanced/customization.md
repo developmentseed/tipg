@@ -170,3 +170,86 @@ Starting with `tipg>=0.12`, users can use environment variable `TIPG_DB_APPLICAT
 
     This schema must already exist, and the logged in user must have full permissions to the schema!).
 
+
+### PostgreSQL, DuckDB and PMTiles in a single application
+
+`TiPg` endpoints don't depend on a backend: they look up the requested collection in `app.state.collection_catalog` and call its methods (`features()`, `get_tile()`, ...). Each collection carries what it needs to read its data:
+
+| Backend | Collection | Collection index | Data access |
+| ------- | ---------- | ---------------- | ----------- |
+| PostgreSQL/PostGIS | `PgCollection` | `tipg.pg.pg_get_collection_index()` | `connection_pool` (`app.state.pool`) |
+| [DuckDB](duckdb.md) | `DuckCollection` | `tipg.duck.duck_get_collection_index()` | `connection` (`app.state.duckdb_connection`) |
+| [PMTiles](pmtiles.md) | `PMTilesCollection` | `tipg.pmtiles.pmtiles_get_collection_index()` | `pmtiles` (archive reader) |
+
+So one application can serve collections from several backends: open the connections in the lifespan, then merge the collections from every backend into a single catalog in your `register_collection_catalog` function. Collection ids must be unique across backends.
+
+The application below needs the `duckdb` and `pmtiles` extras (`python -m pip install "tipg[duckdb,pmtiles]"`), and a PMTiles opener (here `pmtiles_io.open`, from [`examples/pmtiles/pmtiles_io.py`](https://github.com/developmentseed/tipg/blob/main/examples/pmtiles/pmtiles_io.py)). Each backend is configured with its own environment variables (`DATABASE_URL` and `TIPG_DB_`, `TIPG_DUCKDB_`, `TIPG_PMTILES_`). To combine only two backends, remove the third one's index call and connection.
+
+```python
+"""TiPg PostgreSQL + DuckDB + PMTiles application."""
+
+import datetime
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from tipg import duck, pg, pmtiles
+from tipg.collections import Catalog
+from tipg.errors import DEFAULT_STATUS_CODES, add_exception_handlers
+from tipg.factory import Endpoints
+
+from pmtiles_io import open as open_pmtiles
+
+pg_catalog_settings = pg.PostgresCatalogSettings()
+
+
+async def register_collection_catalog(app: FastAPI) -> None:
+    """Register Collection catalog."""
+    pg_collections = await pg.pg_get_collection_index(
+        connection_pool=app.state.pool,
+        settings=pg_catalog_settings,
+    )
+
+    duck_collections = await duck.duck_get_collection_index(
+        connection=app.state.duckdb_connection,
+    )
+
+    pmtiles_collections = await pmtiles.pmtiles_get_collection_index(
+        pmtiles_opener=open_pmtiles,
+    )
+
+    # NOTE: make sure the PMTiles `sources` keys don't collide with
+    # the PostgreSQL and DuckDB `{schema}.{table}` ids.
+    app.state.collection_catalog = Catalog(
+        collections={
+            col.id: col
+            for col in [*pg_collections, *duck_collections, *pmtiles_collections]
+        },
+        last_updated=datetime.datetime.now(),
+    )
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """FastAPI Lifespan."""
+    await pg.connect_to_db(
+        app,
+        schemas=pg_catalog_settings.schemas,
+        tipg_schema=pg_catalog_settings.tipg_schema,
+        settings=pg.PostgresSettings(),
+    )
+    await duck.connect_to_duckdb(app, settings=duck.DuckDBSettings())
+    await register_collection_catalog(app)
+    yield
+    await duck.close_duckdb_connection(app)
+    await pg.close_db_connection(app)
+
+
+app = FastAPI(title="TiPg", lifespan=lifespan)
+app.include_router(Endpoints(title="TiPg").router)
+add_exception_handlers(app, DEFAULT_STATUS_CODES)
+```
+
+PMTiles archives need no connection to open or close: the readers are created by `pmtiles_get_collection_index()` and kept on the collections.
+
+In a mixed application, keep the default `supported_tms`: PostgreSQL and DuckDB collections can use every TileMatrixSet, while requests for a PMTiles collection in a TileMatrixSet other than `WebMercatorQuad` return `400`.

@@ -1,13 +1,13 @@
 """Test GeoParquet metadata (bbox, geometry types) used by the DuckDB catalog."""
 
 import asyncio
-import json
+import os
 
 import mapbox_vector_tile
 import morecantile
 import pytest
 from cql2 import Expr
-from pyproj import CRS, Transformer
+from pyproj import CRS
 
 from tipg.collections import crs_uri
 from tipg.duck import DuckDBCatalogSettings, DuckDBSettings
@@ -25,129 +25,11 @@ duckdb = pytest.importorskip("duckdb")
 
 
 @pytest.fixture(scope="module")
-def parquet_dir(tmp_path_factory):
-    """Write GeoParquet files (DuckDB writes the `geo` metadata)."""
-    tmp = tmp_path_factory.mktemp("geoparquet")
-    conn = duckdb.connect()
-    conn.execute("LOAD spatial")
-    conn.execute(
-        f"COPY (SELECT 1 AS id, ST_Point(1, 2) AS geom) TO '{tmp}/part-a.parquet'"
+def parquet_dir():
+    """GeoParquet fixtures directory (see `tests/fixtures/create_duckdb_fixtures.py`)."""
+    return os.path.join(
+        os.path.dirname(__file__), "..", "fixtures", "duckdb", "geoparquet"
     )
-    conn.execute(
-        f"COPY (SELECT 2 AS id, ST_Buffer(ST_Point(10, 20), 1) AS geom) TO '{tmp}/part-b.parquet'"
-    )
-    conn.execute(f"COPY (SELECT 1 AS id, 'a' AS name) TO '{tmp}/nongeo.parquet'")
-    # no id column, `value` not in insertion order
-    conn.execute(
-        f"COPY (SELECT 'f' || x AS name, 100 - x AS value, ST_Point(x, x) AS geom "
-        f"FROM range(1, 26) r(x)) TO '{tmp}/noid.parquet'"
-    )
-    conn.execute(
-        f"COPY (SELECT 42 AS file_row_number, ST_Point(0, 0) AS geom) TO '{tmp}/frn.parquet'"
-    )
-
-    # GeoParquet 1.1 with a bbox covering column (5 row groups, points on a
-    # diagonal from 0 to 99.99): DuckDB doesn't write coverings, so the
-    # geometry is written as WKB with our own `geo` metadata
-    (tmp / "covering").mkdir()
-    geo = json.dumps(
-        {
-            "version": "1.1.0",
-            "primary_column": "geom",
-            "columns": {
-                "geom": {
-                    "encoding": "WKB",
-                    "geometry_types": ["Point"],
-                    "bbox": [0, 0, 99.99, 99.99],
-                    "covering": {
-                        "bbox": {
-                            "xmin": ["bbox", "xmin"],
-                            "ymin": ["bbox", "ymin"],
-                            "xmax": ["bbox", "xmax"],
-                            "ymax": ["bbox", "ymax"],
-                        }
-                    },
-                }
-            },
-        }
-    )
-    conn.execute(
-        f"""
-        COPY (
-            SELECT
-                x AS fid,
-                ST_AsWKB(ST_Point(x / 100, x / 100)) AS geom,
-                {{'xmin': x / 100, 'ymin': x / 100, 'xmax': x / 100, 'ymax': x / 100}} AS bbox
-            FROM range(0, 10000) r(x)
-        ) TO '{tmp}/covering/points.parquet'
-        (FORMAT parquet, ROW_GROUP_SIZE 2048, KV_METADATA {{geo: '{geo}'}})
-        """
-    )
-
-    # Same covering metadata, but the struct fields don't match it (`min_x`
-    # instead of `xmin`, like some source.coop datasets)
-    (tmp / "badcovering").mkdir()
-    conn.execute(
-        f"""
-        COPY (
-            SELECT
-                x AS fid,
-                ST_AsWKB(ST_Point(x, x)) AS geom,
-                {{'min_x': x, 'min_y': x, 'max_x': x, 'max_y': x}} AS bbox
-            FROM range(0, 10) r(x)
-        ) TO '{tmp}/badcovering/points.parquet'
-        (FORMAT parquet, KV_METADATA {{geo: '{geo}'}})
-        """
-    )
-    # covering metadata pointing to a struct with unknown field names
-    (tmp / "invalidcovering").mkdir()
-    conn.execute(
-        f"""
-        COPY (
-            SELECT
-                x AS fid,
-                ST_AsWKB(ST_Point(x, x)) AS geom,
-                {{'a': x, 'b': x, 'c': x, 'd': x}} AS bbox
-            FROM range(0, 10) r(x)
-        ) TO '{tmp}/invalidcovering/points.parquet'
-        (FORMAT parquet, KV_METADATA {{geo: '{geo}'}})
-        """
-    )
-
-    # GeoParquet with a PROJJSON CRS without authority code (custom Lambert
-    # projection, like the Austria Lambert of some fiboa datasets)
-    (tmp / "projjson").mkdir()
-    crs = CRS.from_proj4(CUSTOM_LCC)
-    to_crs = Transformer.from_crs(4326, crs, always_xy=True)
-    points = [to_crs.transform(lon, lat) for lon, lat in LONLAT_POINTS]
-    xs, ys = [p[0] for p in points], [p[1] for p in points]
-    geo = json.dumps(
-        {
-            "version": "1.1.0",
-            "primary_column": "geom",
-            "columns": {
-                "geom": {
-                    "encoding": "WKB",
-                    "geometry_types": ["Point"],
-                    "crs": crs.to_json_dict(),
-                    "bbox": [min(xs), min(ys), max(xs), max(ys)],
-                }
-            },
-        }
-    )
-    values = ", ".join(
-        f"({i}, ST_AsWKB(ST_Point({x}, {y})))" for i, (x, y) in enumerate(points)
-    )
-    conn.execute(
-        f"""
-        COPY (SELECT * FROM (VALUES {values}) t(fid, geom))
-        TO '{tmp}/projjson/points.parquet'
-        (FORMAT parquet, KV_METADATA {{geo: '{geo}'}})
-        """
-    )
-
-    conn.close()
-    return tmp
 
 
 # Custom Lambert Conformal Conic projection (no EPSG code)

@@ -150,7 +150,7 @@ You can use the same pattern to walk a trusted STAC catalog at startup and creat
 
 A complete DuckDB application can be found in [`examples/duckdb`](https://github.com/developmentseed/tipg/tree/main/examples/duckdb):
 
-- [`main.py`](https://github.com/developmentseed/tipg/blob/main/examples/duckdb/main.py): a DuckDB version of `tipg.main:app` (CORS, cache-control and compression middlewares, viewer extension, `/healthz` endpoint), configured with the `TIPG_` and `TIPG_DUCKDB_` environment variables.
+- [`app_duck.py`](https://github.com/developmentseed/tipg/blob/main/examples/duckdb/app_duck.py): a DuckDB version of `tipg.main:app` (CORS, cache-control and compression middlewares, viewer extension, `/healthz` endpoint), configured with the `TIPG_` and `TIPG_DUCKDB_` environment variables.
 - [`build_source_coop_db.py`](https://github.com/developmentseed/tipg/blob/main/examples/duckdb/build_source_coop_db.py): a script creating a DuckDB database with one view per [Source Cooperative](https://source.coop) GeoParquet file listed in [`source_coop_geoparquet.md`](https://github.com/developmentseed/tipg/blob/main/examples/duckdb/source_coop_geoparquet.md). Views read the remote files directly (no data is copied).
 - `source_coop.duckdb`: the database created by the script.
 
@@ -159,70 +159,10 @@ cd examples/duckdb
 
 # Serve a remote GeoParquet file
 TIPG_DUCKDB_SOURCES='{"buildings": "https://data.source.coop/vida/google-microsoft-osm-open-buildings/geoparquet/by_country/country_iso=FRA/FRA.parquet"}' \
-uv run --extra duckdb --group server uvicorn main:app
+uv run --extra duckdb --group server uvicorn app_duck:app
 
 # Serve the Source Cooperative GeoParquet files
-TIPG_DUCKDB_DATABASE=source_coop.duckdb uv run --extra duckdb --group server uvicorn main:app
-```
-
-### PostgreSQL and DuckDB in a single application
-
-Each collection carries its own connection (`PgCollection.connection_pool`, `DuckCollection.connection`), so collections from both backends can be served by the same endpoints. Merge the collections from both backends in your `register_collection_catalog` function:
-
-```python
-"""TiPg PostgreSQL + DuckDB application."""
-
-import datetime
-from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
-
-from tipg import duck, pg
-from tipg.collections import Catalog
-from tipg.errors import DEFAULT_STATUS_CODES, add_exception_handlers
-from tipg.factory import Endpoints
-
-pg_catalog_settings = pg.PostgresCatalogSettings()
-
-
-async def register_collection_catalog(app: FastAPI) -> None:
-    """Register Collection catalog."""
-    pg_collections = await pg.pg_get_collection_index(
-        connection_pool=app.state.pool,
-        settings=pg_catalog_settings,
-    )
-
-    duck_collections = await duck.duck_get_collection_index(
-        connection=app.state.duckdb_connection,
-    )
-
-    # NOTE: collections are identified by `{schema}.{table}`, make sure
-    # both backends don't expose the same ids.
-    app.state.collection_catalog = Catalog(
-        collections={col.id: col for col in [*pg_collections, *duck_collections]},
-        last_updated=datetime.datetime.now(),
-    )
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """FastAPI Lifespan."""
-    await pg.connect_to_db(
-        app,
-        schemas=pg_catalog_settings.schemas,
-        tipg_schema=pg_catalog_settings.tipg_schema,
-        settings=pg.PostgresSettings(),
-    )
-    await duck.connect_to_duckdb(app, settings=duck.DuckDBSettings())
-    await register_collection_catalog(app)
-    yield
-    await duck.close_duckdb_connection(app)
-    await pg.close_db_connection(app)
-
-
-app = FastAPI(title="TiPg", lifespan=lifespan)
-app.include_router(Endpoints(title="TiPg").router)
-add_exception_handlers(app, DEFAULT_STATUS_CODES)
+TIPG_DUCKDB_DATABASE=source_coop.duckdb uv run --extra duckdb --group server uvicorn app_duck:app
 ```
 
 ### Differences with the PostgreSQL backend

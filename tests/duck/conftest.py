@@ -1,6 +1,7 @@
 """DuckDB backend test fixtures."""
 
 import datetime
+import os
 from contextlib import asynccontextmanager
 
 import pytest
@@ -18,6 +19,12 @@ from tipg.duck import (  # noqa: E402
     connect_to_duckdb,
     duck_get_collection_index,
 )
+
+FIXTURES_DIR = os.path.join(os.path.dirname(__file__), "..", "fixtures", "duckdb")
+
+# `points` with id <= 5 (id, name, geom), written by DuckDB (GeoParquet metadata
+# with bbox [1, 1, 5, 5] and `Point` geometry type)
+LANDMARKS_PARQUET = os.path.join(FIXTURES_DIR, "landmarks.parquet")
 
 FIXTURE_SQL = """
 -- 20 points on a diagonal, integer primary key, datetimes and various property types
@@ -76,20 +83,16 @@ def installed_spatial():
 
 @pytest.fixture(scope="session")
 def duckdb_files(tmp_path_factory, installed_spatial):
-    """Create a DuckDB database file and a GeoParquet file."""
+    """Create a DuckDB database file (from FIXTURE_SQL), next to the GeoParquet fixture."""
     tmp = tmp_path_factory.mktemp("duckdb")
     database = str(tmp / "test.duckdb")
-    parquet = str(tmp / "landmarks.parquet")
 
     conn = duckdb.connect(database)
     conn.execute("LOAD spatial")
     conn.execute(FIXTURE_SQL)
-    conn.execute(
-        f"COPY (SELECT id, name, geom FROM points WHERE id <= 5) TO '{parquet}' (FORMAT parquet)"
-    )
     conn.close()
 
-    return {"database": database, "parquet": parquet}
+    return {"database": database, "parquet": LANDMARKS_PARQUET}
 
 
 @pytest.fixture

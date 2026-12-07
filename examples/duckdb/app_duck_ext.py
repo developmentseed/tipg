@@ -1,6 +1,6 @@
 """tipg app with DuckDB backend.
 
-uv run --group server uvicorn main_external:app
+uv run --group server uvicorn app_duck_ext:app
 
 http://127.0.0.1:8000/collections/external/items?url=https://data.source.coop/vida/google-microsoft-osm-open-buildings/geoparquet/by_country/country_iso=FRA/FRA.parquet
 

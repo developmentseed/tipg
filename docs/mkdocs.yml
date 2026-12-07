@@ -28,6 +28,7 @@ nav:
     - "TiPg Vector Tiles server": advanced/ogc_tiles_server.md
     - "TiPg Features server": advanced/ogc_features_server.md
     - "DuckDB backend": advanced/duckdb.md
+    - "PMTiles backend": advanced/pmtiles.md
   - API:
     - pg:
       - collections: api/tipg/pg/collections.md
@@ -37,6 +38,9 @@ nav:
       - collections: api/tipg/duck/collections.md
       - database: api/tipg/duck/database.md
       - settings: api/tipg/duck/settings.md
+    - pmtiles:
+      - collections: api/tipg/pmtiles/collections.md
+      - settings: api/tipg/pmtiles/settings.md
     - collections: api/tipg/collections.md
     - dependencies: api/tipg/dependencies.md
     - errors: api/tipg/errors.md

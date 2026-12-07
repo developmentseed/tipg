@@ -12,6 +12,7 @@ from morecantile import Tile, TileMatrixSet
 from pydantic import BaseModel, model_validator
 from pyproj import CRS, Transformer
 from pyproj.exceptions import CRSError
+from starlette.responses import Response
 
 from .errors import (
     InvalidDatetime,
@@ -672,7 +673,7 @@ class Collection(BaseModel, metaclass=abc.ABCMeta):
         ...
 
     @abc.abstractmethod
-    async def get_tile(self, *args, **kwargs) -> bytes:
+    async def get_tile(self, *args, **kwargs) -> bytes | Response:
         """Get MVT Tile."""
         ...
 

@@ -32,7 +32,7 @@ dependencies = [
     "pydantic-settings~=2.0",
     "geojson-pydantic>=1.0,<3.0",
     "ciso8601~=2.3",
-    "starlette-cramjam>=0.4,<1.0",
+    "starlette-cramjam>=0.8,<1.0",
 ]
 
 [dependency-groups]
@@ -49,8 +49,11 @@ dev = [
     "IPython",
     "jupyter",
     "folium",
+    "obstore>=0.8.2",
+    "async-cache>=2.0,<3.0",
     "bump-my-version",
     "tipg[metrics]",
+    "tipg[pmtiles]",
     "tipg[duckdb]",
 ]
 server = [
@@ -69,6 +72,9 @@ docs = [
 [project.optional-dependencies]
 metrics = [
     "prometheus-fastapi-instrumentator>=8.0.2",
+]
+pmtiles = [
+    "async_pmtiles==0.1.0",
 ]
 duckdb = [
     # >=2.0: CRS aware GEOMETRY type, `ST_SetCRS`, `geometry_always_xy`

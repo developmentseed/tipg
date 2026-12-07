@@ -93,6 +93,7 @@ DEFAULT_STATUS_CODES = {
     FunctionDirectoryDoesNotExist: status.HTTP_500_INTERNAL_SERVER_ERROR,
     MissingCollectionCatalog: status.HTTP_500_INTERNAL_SERVER_ERROR,
     QueryTimeout: status.HTTP_504_GATEWAY_TIMEOUT,
+    NotImplementedError: status.HTTP_501_NOT_IMPLEMENTED,
 }
 
 
