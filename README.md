@@ -25,7 +25,7 @@
 
 ---
 
-`tipg`, pronounced *T[ee]pg*, is a **Python** package that helps create lightweight OGC **Features** and **Tiles** API with a PostGIS Database backend. The API has been designed for [OGC Features](https://ogcapi.ogc.org/features) and [OGC Tiles](https://ogcapi.ogc.org/tiles/) specifications.
+`tipg`, pronounced *T[ee]pg*, is a **Python** package that helps create lightweight OGC **Features** and **Tiles** API with a PostGIS Database backend (and experimental [DuckDB](#experimental-backends) and [PMTiles](#experimental-backends) backends). The API has been designed for [OGC Features](https://ogcapi.ogc.org/features) and [OGC Tiles](https://ogcapi.ogc.org/tiles/) specifications.
 
 > **Note**
 > This project is the result of the merge between [tifeatures](https://github.com/developmentseed/tifeatures) and [timvt](https://github.com/developmentseed/timvt).
@@ -84,6 +84,18 @@ DATABASE_URL=postgresql://username:password@0.0.0.0:5432/postgis
 ```
 
 More info about configuration options at https://developmentseed.org/tipg/user_guide/configuration/
+
+## Experimental backends
+
+Alongside (or instead of) PostgreSQL/PostGIS, `tipg` can serve collections from other backends. Collections from different backends can be mixed in the same catalog.
+
+> **Warning**
+> These backends are **experimental**: their API, settings and behavior may change in future releases, without following the deprecation policy of the rest of `tipg`. They are not used by the default `tipg.main:app` application: you need to create your own application (see the documentation and the [examples](https://github.com/developmentseed/tipg/tree/main/examples)).
+
+Backend | Install | Serves | Docs |
+|     -- |      -- |     -- |   -- |
+[DuckDB](https://duckdb.org) | `python -m pip install "tipg[duckdb]"` | DuckDB tables, views and files (GeoParquet, any `ST_Read` format) as OGC **Features** and **Tiles** collections | https://developmentseed.org/tipg/advanced/duckdb/
+[PMTiles](https://github.com/protomaps/PMTiles) | `python -m pip install "tipg[pmtiles]"` | Vector (MVT) PMTiles archives (local, HTTP(S), S3) as OGC **Tiles** collections (WebMercatorQuad only, no features/items endpoints) | https://developmentseed.org/tipg/advanced/pmtiles/
 
 ## Launch
 
