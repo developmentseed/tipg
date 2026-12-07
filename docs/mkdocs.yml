@@ -54,6 +54,8 @@ nav:
       - response: api/tipg/resources/response.md
     - extensions:
       - viewer: api/tipg/extensions/viewer.md
+  - Migration Guides:
+    - "v1.6 to v2.0": migrations/v2_migration.md
   - Development - Contributing: "contributing.md"
   - Release Notes: "release-notes.md"
   - Performance Benchmarks: benchmark.html

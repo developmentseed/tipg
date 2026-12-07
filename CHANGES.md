@@ -8,25 +8,33 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
 
 ## [unreleased]
 
-* fix: vector tile viewer (extension) now enables URL hash, keeps the hash position on load and zooms to the source `minzoom` when the collection bounds are too large
-* fix: `style.json` layer filters now also match `MultiPolygon`, `MultiLineString` and `MultiPoint` geometries
-* fix: `tileset` endpoint now respect minzoom and maxzoom constraints from settings
-* change: move PostgreSQL-specific code into a new `tipg.pg` submodule **breaking change**
+## [2.0.0a1] - 2026-12-07
+
+* **breaking**: move PostgreSQL-specific code into a new `tipg.pg` submodule 
     * `tipg.collections.PgCollection` and `tipg.collections.pg_get_collection_index` → `tipg.pg.collections`
     * `tipg.database` → `tipg.pg.database` (`connect_to_db`, `close_db_connection`)
     * `tipg.settings.PostgresSettings` and `CustomSQLSettings` → `tipg.pg.settings`
     * `tipg.settings.DatabaseSettings` → `tipg.pg.settings.PostgresCatalogSettings` (renamed, still using the `TIPG_DB_` env prefix)
     * `tipg/sql/dbcatalog.sql` → `tipg/pg/sql/dbcatalog.sql`
     * `connect_to_db`, `close_db_connection`, `pg_get_collection_index`, `PostgresSettings`, `PostgresCatalogSettings` and `CustomSQLSettings` are re-exported from `tipg.pg`
-* change: add required `connection_pool: asyncpg.Pool` attribute to `PgCollection` (reference to the shared pool, excluded from serialization) **breaking change**
-* change: remove the `conn` positional argument from `PgCollection.features()` and `PgCollection.get_tile()`: collections now acquire their own connection **breaking change**
-* change: update `tipg.pg.collections.pg_get_collection_index` signature to `pg_get_collection_index(*, connection_pool: asyncpg.Pool, settings: PostgresCatalogSettings | None = None)`: it acquires a connection from the pool instead of taking an `asyncpg.Connection` **breaking change**
-* change: move `register_collection_catalog` from `tipg.pg.collections` to `tipg.main` (the catalog is no longer PG-specific) and replace its `db_settings` option with a required `catalog_settings: PostgresCatalogSettings` argument **breaking change**
-* change: add `get_vector_layers` method to `Collection` for retrieving vector tile layer metadata
+* **breaking**: add required `connection_pool: asyncpg.Pool` attribute to `PgCollection` (reference to the shared pool, excluded from serialization)
+* **breaking**: remove the `conn` positional argument from `PgCollection.features()` and `PgCollection.get_tile()`: collections now acquire their own connection
+* **breaking**: update `tipg.pg.collections.pg_get_collection_index` signature to `pg_get_collection_index(*, connection_pool: asyncpg.Pool, settings: PostgresCatalogSettings | None = None)`: it acquires a connection from the pool instead of taking an `asyncpg.Connection`
+* **breaking**: move `register_collection_catalog` from `tipg.pg.collections` to `tipg.main` (the catalog is no longer PG-specific) and replace its `db_settings` option with a required `catalog_settings: PostgresCatalogSettings` argument
+* **breaking** : add `Collection._tag_geometry_literal` and `Collection._reproject_geometry_literal` abstract methods, defining how CQL2/bbox geometry literals are tagged with, or reprojected to, the geometry column CRS for each backend (custom `Collection` subclasses must implement them)
+* add: `get_vector_layers` method to `Collection` for retrieving vector tile layer metadata
+* fix: vector tile viewer (extension) now enables URL hash, keeps the hash position on load and zooms to the source `minzoom` when the collection bounds are too large
+* fix: `style.json` layer filters now also match `MultiPolygon`, `MultiLineString` and `MultiPoint` geometries
+* fix: `tileset` endpoint now respect minzoom and maxzoom constraints from settings
+* fix: expand the tile envelope filter by the tile buffer (`TIPG_TILE_BUFFER` pixels, within the TileMatrixSet bounds), so features just outside of a tile but inside its buffer are encoded in the tile (avoids clipped lines/polygons and missing labels at tile edges). Adds `tile_buffer` and `tile_resolution` options to `Collection.cql_where`
 * perf: compute datetime extents with `min(col)::timestamptz` / `max(col)::timestamptz` instead of casting each value before aggregating, so btree indexes on `timestamp` / `date` columns are used instead of a full table scan on every catalog refresh
 * perf: use `ST_EstimatedExtent` for spatial extents whenever table statistics exist.
 * perf: cache `Collection.extent`, `bounds`, `dt_bounds`, `geometry_columns` and `datetime_columns` (`functools.cached_property`) instead of recomputing them on every access
 * perf: skip SQL statement formatting in `tipg.pg.collections.debug_query` when `DEBUG` logging is disabled
+* docs: update the `examples/non_app_usage.ipynb` notebook for the new `tipg.pg` API
+
+#### Experimental backends
+
 * feat: add DuckDB backend (`tipg.duck`, `tipg[duckdb]` extra) to serve DuckDB tables, views and files (GeoParquet, `ST_Read` formats) as OGC Features and Tiles collections, alone or mixed with PostgreSQL collections in the same catalog
     * `connect_to_duckdb` / `close_duckdb_connection` to manage the connection (`app.state.duckdb_connection`)
     * `duck_get_collection_index(*, connection, settings=None)` to list the collections
@@ -35,10 +43,6 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
     * `pmtiles_get_collection_index(*, pmtiles_opener, settings=None)`: `pmtiles_opener` (`Callable[[str], Awaitable[async_pmtiles.PMTilesReader]]`) is **required**, tipg does not ship a default opener so the extra stays free of storage dependencies (see `examples/pmtiles/pmtiles_io.py` for an `obstore` based implementation supporting local, HTTP(S) and S3 archives)
     * the archive reader and its `vector_layers` metadata are loaded once, when the collection is created: archives replaced in place need a catalog refresh
     * `PMTilesCatalogSettings` (`TIPG_PMTILES_` env prefix)
-* fix: expand the tile envelope filter by the tile buffer (`TIPG_TILE_BUFFER` pixels, within the TileMatrixSet bounds), so features just outside of a tile but inside its buffer are encoded in the tile (avoids clipped lines/polygons and missing labels at tile edges). Adds `tile_buffer` and `tile_resolution` options to `Collection.cql_where`
-* change: add `Collection._tag_geometry_literal` and `Collection._reproject_geometry_literal` abstract methods, defining how CQL2/bbox geometry literals are tagged with, or reprojected to, the geometry column CRS for each backend **breaking change** (custom `Collection` subclasses must implement them)
-* change: move `_quote_ident` from `tipg.pg.collections` to `tipg.collections`
-* docs: update the `examples/non_app_usage.ipynb` notebook for the new `tipg.pg` API
 
 ## [1.6.1] - 2026-09-03
 
@@ -484,7 +488,8 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
 
 - Initial release
 
-[unreleased]: https://github.com/developmentseed/tipg/compare/1.6.1...HEAD
+[unreleased]: https://github.com/developmentseed/tipg/compare/2.0.0a0...HEAD
+[2.0.0a0]: https://github.com/developmentseed/tipg/compare/1.6.1...2.0.0a0
 [1.6.1]: https://github.com/developmentseed/tipg/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/developmentseed/tipg/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/developmentseed/tipg/compare/1.4.0...1.5.0
