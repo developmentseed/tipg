@@ -121,9 +121,11 @@ async def _get_store(url: str) -> Store:
     )
 
 
-@AsyncTTL(time_to_live=300)
 async def open(url: str) -> PMTilesReader:
-    """Create PMTiles dataset from url"""
+    """Create PMTiles dataset from url.
+
+    Not cached: readers are created once per collection, at catalog creation.
+    """
     store = await _get_store(url)
     parsed = urlparse(url)
     return await PMTilesReader.open(parsed.path.split("/")[-1], store=store)

@@ -1,30 +1,34 @@
 """tipg PMTiles collection models."""
 
+from __future__ import annotations
+
 import asyncio
 import warnings
 from functools import cached_property
-from typing import Any
+from typing import Any, Awaitable, Callable
 
 from async_pmtiles import PMTilesReader
 from morecantile import Tile, TileMatrixSet
-from pydantic import ConfigDict
+from pydantic import ConfigDict, InstanceOf
 from starlette.exceptions import HTTPException
 from starlette.responses import Response
 
-from tipg.model import Extent
-
-from ..collections import Collection, Column, ItemList
+from ..collections import Collection, Column, ItemList, Srid
+from ..model import Extent
 from ..resources.enums import MediaType
-from .io import open as open_pmtiles
 from .settings import PMTilesCatalogSettings
 
 
 class PMTilesCollection(Collection):
-    """Model for PMTiles source."""
+    """Model for PMTiles source.
 
-    source: str
+    The PMTiles reader (header + store) and the archive's `vector_layers` metadata are
+    loaded once, when the collection is created, and re-used for every request.
+    If the archive is replaced in place, the catalog must be refreshed.
+    """
 
-    bounds: list[float] | None = None
+    pmtiles: InstanceOf[PMTilesReader]
+    vector_layers: list[dict[str, Any]] = []
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
@@ -57,38 +61,46 @@ class PMTilesCollection(Collection):
         """Return the name of the first geometry column."""
         return Column(name="geometry", type="geometry")
 
-    def _tag_geometry_literal(self, geom: Any, srid: int) -> Any:
+    def _tag_geometry_literal(self, geom: Any, srid: Srid) -> Any:
         """Tag a cql2-json geometry literal, whose coordinates are already in
         ``srid``, with that CRS (returns a cql2-json function call node).
 
         Not applicable for PMTiles collections.
         """
-        pass
+        raise NotImplementedError(
+            "Tagging geometry literals not implemented for PMTiles collections."
+        )
 
-    def _reproject_geometry_literal(self, geom: Any, srid: int) -> Any:
+    def _reproject_geometry_literal(self, geom: Any, srid: Srid) -> Any:
         """Reproject a EPSG:4326 cql2-json geometry literal to ``srid``
         (returns a cql2-json function call node).
 
         Not applicable for PMTiles collections.
         """
-        pass
+        raise NotImplementedError(
+            "Reprojecting geometry literals not implemented for PMTiles collections."
+        )
+
+    @cached_property
+    def bounds(self) -> list[float] | None:
+        """Return spatial bounds from collection extent."""
+        return list(self.pmtiles.bounds)
 
     async def get_vector_layers(
         self,
         set_mvt_layername: bool,
     ) -> list[dict[str, Any]]:
-        """Return vector layers."""
-        pmtiles: PMTilesReader = await open_pmtiles(self.source)  # type: ignore
-        metadata = await pmtiles.metadata()
-        # NOTE: By specification, vector_layers should always be present in Vector Tiles PMTiles metadata
-        return metadata["vector_layers"]
+        """Return vector layers (from the archive metadata, cached at creation)."""
+        return self.vector_layers
 
     async def features(self, **kwargs) -> ItemList:
         """Items from PMTiles.
 
         Not applicable for PMTiles collections.
         """
-        raise NotImplementedError
+        raise NotImplementedError(
+            "Features endpoint not implemented for PMTiles collections."
+        )
 
     async def get_tile(
         self,
@@ -115,20 +127,19 @@ class PMTilesCollection(Collection):
                 detail="Only WebMercatorQuad TMS is supported for PMTiles collections.",
             )
 
-        pmtiles: PMTilesReader = await open_pmtiles(self.source)  # type: ignore
-        tile_body = await pmtiles.get_tile(tile.x, tile.y, tile.z)
+        tile_body = await self.pmtiles.get_tile(tile.x, tile.y, tile.z)
         if not tile_body:
             raise HTTPException(status_code=204, detail="Empty")
 
         headers: dict[str, str] = {}
-        if pmtiles.tile_compression.value != 1:  # None
-            compr = pmtiles.tile_compression.name.lower()
+        if self.pmtiles.tile_compression.value != 1:  # None
+            compr = self.pmtiles.tile_compression.name.lower()
             compr = "br" if compr == "brotli" else compr
             headers["Content-Encoding"] = compr
 
         return Response(
             bytes(tile_body),
-            media_type=MediaType[pmtiles.tile_type.name.lower()].value,
+            media_type=MediaType[self.pmtiles.tile_type.name.lower()].value,
             headers=headers,
         )
 
@@ -136,20 +147,25 @@ class PMTilesCollection(Collection):
 async def pmtiles_get_collection_index(
     *,
     settings: PMTilesCatalogSettings | None = None,
+    pmtiles_opener: Callable[[str], Awaitable[PMTilesReader]],
 ) -> list[Collection]:
     """Fetch Table and Functions index."""
     if not settings:
         settings = PMTilesCatalogSettings()
 
     async def _create_collection(name: str, path: str) -> Collection:
-        pmtiles: PMTilesReader = await open_pmtiles(path)
+        pmtiles: PMTilesReader = await pmtiles_opener(path)
         assert pmtiles.tile_type.name == "MVT", (
             f"invalid tile type {pmtiles.tile_type}, expected MVT"
         )
 
+        # NOTE: By specification, vector_layers should always be present in Vector Tiles PMTiles metadata
+        metadata = await pmtiles.metadata()
+
         return PMTilesCollection(
-            source=path,
-            bounds=list(pmtiles.bounds),
+            pmtiles=pmtiles,
+            vector_layers=metadata.get("vector_layers", []),
+            description=path,
             type="pmtiles",
             id=name,
             table=name,

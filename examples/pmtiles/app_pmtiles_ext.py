@@ -1,6 +1,10 @@
 """tipg app with PMTiles backend, reading a remote PMTiles archive passed in the query.
 
-uv run --group server --extra pmtiles uvicorn main_external:app
+The PMTiles opener (`pmtiles_io.py`) needs `obstore`, `async-cache` and `httpx2`,
+which are not part of the `tipg[pmtiles]` extra:
+
+cd examples/pmtiles
+uv run --group server --extra pmtiles uvicorn app_pmtiles_ext:app
 
 http://127.0.0.1:8000/collections/external/viewer.html?url=https://r2-public.protomaps.com/protomaps-sample-datasets/cb_2018_us_zcta510_500k.pmtiles
 http://127.0.0.1:8000/collections/external/tiles/WebMercatorQuad/tilejson.json?url=https://r2-public.protomaps.com/protomaps-sample-datasets/cb_2018_us_zcta510_500k.pmtiles
@@ -16,6 +20,7 @@ from cache import AsyncLRU
 from fastapi import FastAPI, HTTPException, Path, Query
 from morecantile import TileMatrixSets
 from morecantile import tms as default_tms
+from pmtiles_io import open as open_pmtiles
 from starlette.middleware.cors import CORSMiddleware
 from starlette_cramjam.middleware import CompressionMiddleware
 
@@ -45,7 +50,8 @@ supported_tms = TileMatrixSets({"WebMercatorQuad": default_tms.get("WebMercatorQ
 async def _load_collection(url: str) -> PMTilesCollection:
     """Open the PMTiles archive and create the collection (bounded LRU cache)."""
     collections = await pmtiles_get_collection_index(
-        settings=PMTilesCatalogSettings(sources={"external": url})
+        settings=PMTilesCatalogSettings(sources={"external": url}),
+        pmtiles_opener=open_pmtiles,
     )
     if not collections:
         raise HTTPException(422, f"No vector tiles collection found in {url}.")
