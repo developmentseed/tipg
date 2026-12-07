@@ -151,7 +151,8 @@ async def pmtiles_get_collection_index(
 ) -> list[Collection]:
     """Fetch Table and Functions index."""
     if not settings:
-        settings = PMTilesCatalogSettings()
+        # `sources` is loaded from the environment (`TIPG_PMTILES_SOURCES`)
+        settings = PMTilesCatalogSettings()  # type: ignore[call-arg]
 
     async def _create_collection(name: str, path: str) -> Collection:
         pmtiles: PMTilesReader = await pmtiles_opener(path)
