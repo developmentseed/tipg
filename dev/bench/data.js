@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796370639460,
+  "lastUpdate": 1796649688975,
   "repoUrl": "https://github.com/developmentseed/tipg",
   "entries": {
     "TiPg Benchmarks": [
@@ -57149,6 +57149,317 @@ window.BENCHMARK_DATA = {
             "unit": "iter/sec",
             "range": "stddev: 0.00011972728256922698",
             "extra": "mean: 2.3082990809524655 msec\nrounds: 210"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "vincent.sarago@gmail.com",
+            "name": "Vincent Sarago",
+            "username": "vincentsarago"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "02774d05a67db6da551884ca1437bc52b3d12b89",
+          "message": "feat: add PMTiles backend (#324)\n\nCo-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+          "timestamp": "2026-12-07T14:19:56+01:00",
+          "tree_id": "9e3f722a3b5737caebbb2b3ad2bf426c17fb1474",
+          "url": "https://github.com/developmentseed/tipg/commit/02774d05a67db6da551884ca1437bc52b3d12b89"
+        },
+        "date": 1796649688158,
+        "tool": "pytest",
+        "benches": [
+          {
+            "name": "tests/benchmarks.py::test_benchmark_collections[json-1]",
+            "value": 462.0099960488472,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00011056589910077477",
+            "extra": "mean: 2.1644553333306504 msec\nrounds: 48"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_collections[json-10]",
+            "value": 296.83679690300386,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002817627080075029",
+            "extra": "mean: 3.3688545707046083 msec\nrounds: 198"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_collections[html-1]",
+            "value": 407.3445199968704,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00012167052547263393",
+            "extra": "mean: 2.4549243966941865 msec\nrounds: 121"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_collections[html-10]",
+            "value": 270.76843786035624,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00015736163175695912",
+            "extra": "mean: 3.6931926331669844 msec\nrounds: 199"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_collection[json]",
+            "value": 503.1463682353827,
+            "unit": "iter/sec",
+            "range": "stddev: 0.002154803816905492",
+            "extra": "mean: 1.98749322887327 msec\nrounds: 284"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_collection[html]",
+            "value": 443.87749033739254,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00011838062396394491",
+            "extra": "mean: 2.2528738712113947 msec\nrounds: 132"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_queryables",
+            "value": 577.1040060917805,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0010785713117091474",
+            "extra": "mean: 1.7327899121202142 msec\nrounds: 330"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[geojson-1]",
+            "value": 272.3297914076014,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0005523583573839337",
+            "extra": "mean: 3.6720183819451475 msec\nrounds: 144"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[geojson-10]",
+            "value": 237.2157259677608,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0015494597978929039",
+            "extra": "mean: 4.215572116563244 msec\nrounds: 163"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[geojson-50]",
+            "value": 180.01940364459463,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002459065625630599",
+            "extra": "mean: 5.554956742186867 msec\nrounds: 128"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[geojson-100]",
+            "value": 121.98430722422654,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0023471734173602194",
+            "extra": "mean: 8.197775785715134 msec\nrounds: 98"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[geojson-200]",
+            "value": 74.81808795153171,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0026763369577010657",
+            "extra": "mean: 13.365751884060646 msec\nrounds: 69"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[geojson-250]",
+            "value": 62.499186649886575,
+            "unit": "iter/sec",
+            "range": "stddev: 0.003915331577320372",
+            "extra": "mean: 16.00020822033873 msec\nrounds: 59"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[csv-1]",
+            "value": 243.54571284768207,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00021301314996613864",
+            "extra": "mean: 4.106005350319667 msec\nrounds: 157"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[csv-10]",
+            "value": 159.66546502488234,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00025712293488569873",
+            "extra": "mean: 6.263095152381008 msec\nrounds: 105"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[csv-50]",
+            "value": 64.65286962806505,
+            "unit": "iter/sec",
+            "range": "stddev: 0.000557617662706296",
+            "extra": "mean: 15.467217553571848 msec\nrounds: 56"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[csv-100]",
+            "value": 37.490332488463096,
+            "unit": "iter/sec",
+            "range": "stddev: 0.001133317841433642",
+            "extra": "mean: 26.673543114287668 msec\nrounds: 35"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[csv-200]",
+            "value": 19.304361969136707,
+            "unit": "iter/sec",
+            "range": "stddev: 0.007514351147881536",
+            "extra": "mean: 51.80176384999271 msec\nrounds: 20"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[csv-250]",
+            "value": 16.354256266590347,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0019105404880697821",
+            "extra": "mean: 61.146161812498434 msec\nrounds: 16"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[html-1]",
+            "value": 240.96512091663553,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002271145857145375",
+            "extra": "mean: 4.149978205127707 msec\nrounds: 78"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[html-10]",
+            "value": 207.45842873448032,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0001718495543662069",
+            "extra": "mean: 4.820242812500375 msec\nrounds: 64"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[html-50]",
+            "value": 129.84558483882014,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00263101232393286",
+            "extra": "mean: 7.70145555000056 msec\nrounds: 100"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[html-100]",
+            "value": 94.09797984300646,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00036321071838067975",
+            "extra": "mean: 10.62722070833407 msec\nrounds: 24"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[html-200]",
+            "value": 52.11397278947085,
+            "unit": "iter/sec",
+            "range": "stddev: 0.005712369015236689",
+            "extra": "mean: 19.188711711536236 msec\nrounds: 52"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_items[html-250]",
+            "value": 44.24273973402053,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0045557925245449694",
+            "extra": "mean: 22.602578547617572 msec\nrounds: 42"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_item[geojson-NewfoundlandandLabrador]",
+            "value": 1.559831315311835,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0021924127135766044",
+            "extra": "mean: 641.0949633999905 msec\nrounds: 5"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_item[geojson-Saskatchewan]",
+            "value": 34.26987025916107,
+            "unit": "iter/sec",
+            "range": "stddev: 0.005188009398841058",
+            "extra": "mean: 29.18015132352824 msec\nrounds: 34"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_item[html-NewfoundlandandLabrador]",
+            "value": 1.1135643740987966,
+            "unit": "iter/sec",
+            "range": "stddev: 0.007620949957560197",
+            "extra": "mean: 898.0172348000053 msec\nrounds: 5"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_item[html-Saskatchewan]",
+            "value": 24.93773287503488,
+            "unit": "iter/sec",
+            "range": "stddev: 0.006207082344511847",
+            "extra": "mean: 40.09987615999762 msec\nrounds: 25"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tile[0/0/0-WGS1984Quad]",
+            "value": 11.471964058127886,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0008031503590527754",
+            "extra": "mean: 87.16903181818286 msec\nrounds: 11"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tile[0/0/0-WebMercatorQuad]",
+            "value": 8.087557719572484,
+            "unit": "iter/sec",
+            "range": "stddev: 0.001065499996807488",
+            "extra": "mean: 123.64672187500148 msec\nrounds: 8"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tile[4/8/5-WGS1984Quad]",
+            "value": 271.0831947078498,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0002780300759200887",
+            "extra": "mean: 3.688904437907757 msec\nrounds: 153"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tile[4/8/5-WebMercatorQuad]",
+            "value": 191.9404867068739,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00015783802658886592",
+            "extra": "mean: 5.209948235294265 msec\nrounds: 102"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tile[6/33/25-WGS1984Quad]",
+            "value": 320.95881854226275,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00012102417142609672",
+            "extra": "mean: 3.1156645096770363 msec\nrounds: 155"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tile[6/33/25-WebMercatorQuad]",
+            "value": 299.02554235857986,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00018328389981528103",
+            "extra": "mean: 3.344195924242614 msec\nrounds: 132"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tilematrixset_endpoints[/tileMatrixSets]",
+            "value": 599.6305105347827,
+            "unit": "iter/sec",
+            "range": "stddev: 0.0000848495168518484",
+            "extra": "mean: 1.667693658730184 msec\nrounds: 252"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tilematrixset_endpoints[/tileMatrixSets/WGS1984Quad]",
+            "value": 599.1684334826933,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00008231961351656486",
+            "extra": "mean: 1.6689797795044963 msec\nrounds: 322"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tilematrixset_endpoints[/tileMatrixSets/WebMercatorQuad]",
+            "value": 572.9115136298849,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00008557404324536918",
+            "extra": "mean: 1.7454702448972337 msec\nrounds: 343"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tilematrixset_endpoints[/collections/public.landsat_wrs/tiles]",
+            "value": 114.47160823454547,
+            "unit": "iter/sec",
+            "range": "stddev: 0.01046484574204472",
+            "extra": "mean: 8.735790607143912 msec\nrounds: 56"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tilematrixset_endpoints[/collections/public.landsat_wrs/tiles/WGS1984Quad]",
+            "value": 205.57638008595637,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00036137540138749045",
+            "extra": "mean: 4.864372062499963 msec\nrounds: 112"
+          },
+          {
+            "name": "tests/benchmarks.py::test_benchmark_tilematrixset_endpoints[/collections/public.landsat_wrs/tiles/WebMercatorQuad]",
+            "value": 292.585245780713,
+            "unit": "iter/sec",
+            "range": "stddev: 0.00029243850134585926",
+            "extra": "mean: 3.417807337932141 msec\nrounds: 145"
           }
         ]
       }
