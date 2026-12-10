@@ -8,6 +8,13 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
 
 ## [unreleased]
 
+## [1.7.0] - 2026-12-10
+
+* **breaking**: remove `orjson` dependency, JSON is now serialized with `pydantic_core`
+    * rename `tipg.resources.response.ORJSONResponse` → `JSONResponse` and `orjsonDumps` → `jsonDumps`, remove `tipg.resources.response.default`
+    * UTC datetimes in feature properties are now encoded with a `Z` suffix instead of `+00:00`
+    * bump `pydantic` minimum version to `2.7`
+
 ## [1.6.1] - 2026-09-03
 
 * fix: apply `sortby` when building vector tiles. `Collection.get_tile()` accepted the parameter but never used it, so `?sortby=` had no effect on the order of features within a tile. The ordering is applied inside the `ST_AsMVT` aggregate, which also makes `limit` truncation deterministic. An invalid sort column now returns a `404` on the tile endpoint, as it already did on `/items`

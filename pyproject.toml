@@ -21,14 +21,13 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-    "orjson",
     "cql2>=0.5,<0.7",
     "asyncpg>=0.23.0",
     "fastapi>=0.100.0",
     "starlette>=1.0",
     "jinja2>=2.11.2,<4.0.0",
     "morecantile>=7.0,<8.0",
-    "pydantic>=2.4,<3.0",
+    "pydantic>=2.7,<3.0",
     "pydantic-settings~=2.0",
     "geojson-pydantic>=1.0,<3.0",
     "ciso8601~=2.3",
@@ -133,7 +132,7 @@ filterwarnings = [
 ]
 
 [tool.bumpversion]
-current_version = "1.6.1"
+current_version = "1.7.0"
 
 search = "{current_version}"
 replace = "{new_version}"
