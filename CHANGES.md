@@ -8,6 +8,8 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
 
 ## [unreleased]
 
+## [2.0.0a2] - 2026-12-10
+
 * **breaking**: remove `orjson` dependency, JSON is now serialized with `pydantic_core`
     * rename `tipg.resources.response.ORJSONResponse` → `JSONResponse` and `orjsonDumps` → `jsonDumps`, remove `tipg.resources.response.default`
     * UTC datetimes in feature properties are now encoded with a `Z` suffix instead of `+00:00`
@@ -493,8 +495,9 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
 
 - Initial release
 
-[unreleased]: https://github.com/developmentseed/tipg/compare/2.0.0a0...HEAD
-[2.0.0a0]: https://github.com/developmentseed/tipg/compare/1.6.1...2.0.0a0
+[unreleased]: https://github.com/developmentseed/tipg/compare/2.0.0a2...HEAD
+[2.0.0a2]: https://github.com/developmentseed/tipg/compare/2.0.0a1...2.0.0a2
+[2.0.0a1]: https://github.com/developmentseed/tipg/compare/1.6.1...2.0.0a1
 [1.6.1]: https://github.com/developmentseed/tipg/compare/1.6.0...1.6.1
 [1.6.0]: https://github.com/developmentseed/tipg/compare/1.5.0...1.6.0
 [1.5.0]: https://github.com/developmentseed/tipg/compare/1.4.0...1.5.0
