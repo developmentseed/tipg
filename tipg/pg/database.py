@@ -4,13 +4,18 @@ import pathlib
 from importlib.resources import files as resources_files
 
 import asyncpg
-import orjson
 from fastapi import FastAPI
+from pydantic_core import from_json, to_json
 
 from ..logger import logger
 from .settings import PostgresSettings
 
 DB_CATALOG_FILE = resources_files(__package__) / "sql" / "dbcatalog.sql"
+
+
+def _json_encoder(value) -> str:
+    """Encode python object to JSON string for asyncpg text codec."""
+    return to_json(value).decode()
 
 
 class connection_factory:
@@ -34,10 +39,10 @@ class connection_factory:
     async def __call__(self, conn: asyncpg.Connection):
         """Create connection."""
         await conn.set_type_codec(
-            "json", encoder=orjson.dumps, decoder=orjson.loads, schema="pg_catalog"
+            "json", encoder=_json_encoder, decoder=from_json, schema="pg_catalog"
         )
         await conn.set_type_codec(
-            "jsonb", encoder=orjson.dumps, decoder=orjson.loads, schema="pg_catalog"
+            "jsonb", encoder=_json_encoder, decoder=from_json, schema="pg_catalog"
         )
 
         # Note: we add `{tipg_schema}` as the first element of the schemas list to make sure

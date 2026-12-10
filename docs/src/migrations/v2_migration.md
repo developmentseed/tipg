@@ -6,7 +6,7 @@
 
 tipg 2.0 makes the core of the library backend-agnostic. All PostgreSQL-specific code now lives in a new `tipg.pg` submodule, and `PgCollection` holds its own reference to the connection pool.
 
-**The HTTP API did not change**: endpoints, query parameters and responses are the same as in 1.6, and the endpoint factories (`EndpointsFactory`, `OGCFeaturesFactory`, `OGCTilesFactory`, `Endpoints`) work as before. Clients of a tipg service need no changes.
+**The HTTP API did not change**: endpoints, query parameters and responses are the same as in 1.6 (except for the [UTC datetime format](#json-serialization) in feature properties), and the endpoint factories (`EndpointsFactory`, `OGCFeaturesFactory`, `OGCTilesFactory`, `Endpoints`) work as before. Clients of a tipg service need no changes.
 
 If you only run tipg as an application (`uvicorn tipg.main:app` or the Docker image), **no changes are needed** either: the environment variables (`DATABASE_URL`, `TIPG_DB_*`, `TIPG_*`) are unchanged.
 
@@ -170,6 +170,20 @@ class MyCollection(Collection):
 
 The return type of `Collection.get_tile()` is now `bytes | Response`, so a backend can return a ready-made response (for example, a tile that is already compressed). Implementations that return `bytes` still work.
 
+## JSON serialization
+
+tipg no longer depends on `orjson`. JSON is now encoded and decoded with `pydantic_core` (`to_json` / `from_json`), which is already a dependency through `pydantic`.
+
+| 1.6 | 2.0 |
+|-----|-----|
+| `tipg.resources.response.ORJSONResponse` | `tipg.resources.response.JSONResponse` |
+| `tipg.resources.response.orjsonDumps` | `tipg.resources.response.jsonDumps` |
+| `tipg.resources.response.default` | removed (`Decimal` and `UUID` are encoded as strings natively) |
+
+Output is the same as before (compact UTF-8, `Decimal`/`UUID` as strings, `NaN`/`Infinity` and unknown types as `null`), with one exception: timezone-aware datetimes in UTC are written with a `Z` suffix instead of `+00:00` (`2005-10-19T10:23:54Z` instead of `2005-10-19T10:23:54+00:00`). Both are valid RFC 3339; clients that compare datetime strings literally may need an update.
+
 ## Dependencies
 
+- `orjson` is no longer a dependency
+- `pydantic` minimum version is now `2.7`
 - `starlette-cramjam` minimum version is now `0.8`

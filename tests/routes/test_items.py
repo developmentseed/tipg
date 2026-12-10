@@ -944,7 +944,7 @@ def test_items_env_table_config_alt(app, monkeypatch):
     body = response.json()
     assert body["numberMatched"] == 6
     assert body["features"][0]["properties"]["datetime"] == "2004-10-19T10:23:54"
-    assert body["features"][0]["properties"]["otherdt"] == "2005-10-19T10:23:54+00:00"
+    assert body["features"][0]["properties"]["otherdt"] == "2005-10-19T10:23:54Z"
     assert body["features"][0]["properties"]["datedt"] == "2007-10-19"
 
     # There should be items > 2005-10-19 for `my_data_date`
@@ -954,5 +954,5 @@ def test_items_env_table_config_alt(app, monkeypatch):
     body = response.json()
     assert body["numberMatched"] == 6
     assert body["features"][0]["properties"]["datetime"] == "2004-10-19T10:23:54"
-    assert body["features"][0]["properties"]["otherdt"] == "2005-10-19T10:23:54+00:00"
+    assert body["features"][0]["properties"]["otherdt"] == "2005-10-19T10:23:54Z"
     assert body["features"][0]["properties"]["datedt"] == "2007-10-19"

@@ -13,12 +13,12 @@ from typing import (
 from urllib.parse import urlencode
 
 import jinja2
-import orjson
 from cql2 import Expr
 from fastapi import APIRouter, Depends, Path, Query
 from morecantile import Tile, TileMatrixSet
 from morecantile import tms as default_tms
 from morecantile.defaults import TileMatrixSets
+from pydantic_core import from_json
 from starlette.datastructures import QueryParams
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, Response, StreamingResponse
@@ -47,9 +47,9 @@ from .errors import MissingGeometryColumn, NoPrimaryKey, NotFound
 from .resources.enums import MediaType
 from .resources.response import (
     GeoJSONResponse,
-    ORJSONResponse,
+    JSONResponse,
     SchemaJSONResponse,
-    orjsonDumps,
+    jsonDumps,
 )
 from .settings import FeaturesSettings, MVTSettings, TMSSettings
 
@@ -288,7 +288,7 @@ class EndpointsFactory(metaclass=abc.ABCMeta):
             "/conformance",
             response_model=model.Conformance,
             response_model_exclude_none=True,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             responses={
                 200: {
                     "content": {
@@ -322,7 +322,7 @@ class EndpointsFactory(metaclass=abc.ABCMeta):
             "/",
             response_model=model.Landing,
             response_model_exclude_none=True,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             responses={
                 200: {
                     "content": {
@@ -516,7 +516,7 @@ class OGCFeaturesFactory(EndpointsFactory):
             "/collections",
             response_model=model.Collections,
             response_model_exclude_none=True,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             responses={
                 200: {
                     "content": {
@@ -634,14 +634,14 @@ class OGCFeaturesFactory(EndpointsFactory):
                     title="Collections list",
                 )
 
-            return ORJSONResponse(data)
+            return JSONResponse(data)
 
     def _collection_route(self):
         @self.router.get(
             "/collections/{collectionId}",
             response_model=model.Collection,
             response_model_exclude_none=True,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             responses={
                 200: {
                     "content": {
@@ -727,7 +727,7 @@ class OGCFeaturesFactory(EndpointsFactory):
                     title=f"{collection.id} collection",
                 )
 
-            return ORJSONResponse(data)
+            return JSONResponse(data)
 
     def _queryables_route(self):
         @self.router.get(
@@ -909,12 +909,12 @@ class OGCFeaturesFactory(EndpointsFactory):
 
                 # JSON Response
                 if output_type == MediaType.json:
-                    return ORJSONResponse(list(rows))
+                    return JSONResponse(list(rows))
 
                 # NDJSON Response
                 if output_type == MediaType.ndjson:
                     return StreamingResponse(
-                        (orjsonDumps(row) + b"\n" for row in rows),
+                        (jsonDumps(row) + b"\n" for row in rows),
                         media_type=MediaType.ndjson,
                         headers={
                             "Content-Disposition": "attachment;filename=items.ndjson"
@@ -1020,7 +1020,7 @@ class OGCFeaturesFactory(EndpointsFactory):
             if output_type == MediaType.html:
                 return self._create_html_response(
                     request,
-                    orjson.loads(orjsonDumps(data).decode()),
+                    from_json(jsonDumps(data)),
                     template_name="items",
                     title=f"{collection.id} items",
                 )
@@ -1028,7 +1028,7 @@ class OGCFeaturesFactory(EndpointsFactory):
             # GeoJSONSeq Response
             elif output_type == MediaType.geojsonseq:
                 return StreamingResponse(
-                    (orjsonDumps(f) + b"\n" for f in data["features"]),  # type: ignore
+                    (jsonDumps(f) + b"\n" for f in data["features"]),  # type: ignore
                     media_type=MediaType.geojsonseq,
                     headers={
                         "Content-Disposition": "attachment;filename=items.geojson"
@@ -1145,12 +1145,12 @@ class OGCFeaturesFactory(EndpointsFactory):
 
                 # JSON Response
                 if output_type == MediaType.json:
-                    return ORJSONResponse(rows.__next__())
+                    return JSONResponse(rows.__next__())
 
                 # NDJSON Response
                 if output_type == MediaType.ndjson:
                     return StreamingResponse(
-                        (orjsonDumps(row) + b"\n" for row in rows),
+                        (jsonDumps(row) + b"\n" for row in rows),
                         media_type=MediaType.ndjson,
                         headers={
                             "Content-Disposition": "attachment;filename=items.ndjson"
@@ -1184,7 +1184,7 @@ class OGCFeaturesFactory(EndpointsFactory):
             if output_type == MediaType.html:
                 return self._create_html_response(
                     request,
-                    orjson.loads(orjsonDumps(data).decode()),
+                    from_json(jsonDumps(data)),
                     template_name="item",
                     title=f"{collection.id}/{itemId} item",
                 )
@@ -1397,7 +1397,7 @@ class OGCTilesFactory(EndpointsFactory):
         @self.router.get(
             "/collections/{collectionId}/tiles",
             response_model=model.TileSetList,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             response_model_exclude_none=True,
             responses={
                 200: {
@@ -1489,7 +1489,7 @@ class OGCTilesFactory(EndpointsFactory):
         @self.router.get(
             "/collections/{collectionId}/tiles/{tileMatrixSetId}",
             response_model=model.TileSet,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             response_model_exclude_none=True,
             responses={200: {"content": {MediaType.json.value: {}}}},
             summary="Retrieve the vector tileset metadata for the specified collection and tiling scheme (tile matrix set).",
@@ -1714,7 +1714,7 @@ class OGCTilesFactory(EndpointsFactory):
             response_model=model.TileJSON,
             responses={200: {"description": "Return a tilejson"}},
             response_model_exclude_none=True,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             operation_id=".collection.vector.getTileJSONTms",
             tags=["OGC Tiles API"],
         )
@@ -1798,7 +1798,7 @@ class OGCTilesFactory(EndpointsFactory):
             response_model=model.StyleJSON,
             responses={200: {"description": "Return a tilejson"}},
             response_model_exclude_none=True,
-            response_class=ORJSONResponse,
+            response_class=JSONResponse,
             operation_id=".collection.vector.getStyleJSONTms",
             tags=["OGC Tiles API"],
         )
