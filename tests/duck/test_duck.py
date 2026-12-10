@@ -99,7 +99,7 @@ def test_items(duck_app):
     assert feat["properties"]["name"] == "point 1"
     assert feat["properties"]["tags"] == ["a", "b"]
     assert feat["properties"]["props"] == {"rank": 1}
-    assert feat["properties"]["dt"] == "2020-01-01T01:00:00+00:00"
+    assert feat["properties"]["dt"] == "2020-01-01T01:00:00Z"
     assert "geom" not in feat["properties"]
 
     # paging

@@ -10,10 +10,10 @@ from contextlib import contextmanager
 from typing import Any
 
 import duckdb
-import orjson
 from cql2 import Expr
 from morecantile import Tile, TileMatrixSet
 from pydantic import ConfigDict, Field
+from pydantic_core import from_json
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 from starlette.concurrency import run_in_threadpool
@@ -447,13 +447,13 @@ class DuckCollection(Collection):
         g = row.pop("tipg_geom")
         id = row.pop("tipg_id", position)
         if g is not None and not geom_as_wkt:
-            g = orjson.loads(g)
+            g = from_json(g)
 
         # JSON columns are returned as strings
         for name, value in row.items():
             if isinstance(value, str) and (col := self.get_column(name)):
                 if col.type == "json":
-                    row[name] = orjson.loads(value)
+                    row[name] = from_json(value)
 
         return Feature(type="Feature", geometry=g, id=id, properties=row)
 
@@ -865,7 +865,7 @@ def _parse_geo_metadata(geo: str) -> dict[str, dict[str, Any]]:
     ``geo`` metadata value (each one is ``None`` when unknown).
     """
     columns: dict[str, dict[str, Any]] = {}
-    for name, meta in orjson.loads(geo).get("columns", {}).items():
+    for name, meta in from_json(geo).get("columns", {}).items():
         bbox = meta.get("bbox")
         if not bbox or len(bbox) not in (4, 6):
             bbox = None

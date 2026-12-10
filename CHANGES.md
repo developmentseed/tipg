@@ -8,6 +8,11 @@ Note: Minor version `0.X.0` update might break the API, It's recommended to pin 
 
 ## [unreleased]
 
+* **breaking**: remove `orjson` dependency, JSON is now serialized with `pydantic_core`
+    * rename `tipg.resources.response.ORJSONResponse` → `JSONResponse` and `orjsonDumps` → `jsonDumps`, remove `tipg.resources.response.default`
+    * UTC datetimes in feature properties are now encoded with a `Z` suffix instead of `+00:00`
+    * bump `pydantic` minimum version to `2.7`
+
 ## [2.0.0a1] - 2026-12-07
 
 * **breaking**: move PostgreSQL-specific code into a new `tipg.pg` submodule 
