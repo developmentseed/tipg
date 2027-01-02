@@ -1,6 +1,6 @@
 | # | Product | Title | Source Cooperative | Example file | GeoParquet | Geometry column | Rows (example file) |
 |---|---|---|---|---|---|---|---|
-| 1 | `addresscloud/epc` | Energy Performance Certificate Ratings (Domestic) - England and Wales | https://source.coop/addresscloud/epc | `geoparquet-local-authority/Adur.parquet` | 1.0.0 | `geometry` | 24,228 |
+| 1 | `addresscloud/epc` | Energy Performance Certificate Ratings (Domestic) - England and Wales | https://source.coop/addresscloud/epc | `geoparquet-local-authority/Adur.parquet` | 1.1.0 | `geometry` | 29,249 |
 | 2 | `ausantarctic/ghrsst-mur-v2` | GHRSST Level 4 MUR Global Foundation Sea Surface Temperature Analysis (v4.1) | https://source.coop/ausantarctic/ghrsst-mur-v2 | `ghrsst-mur-v2.parquet` | 1.1.0 | `geometry` | 8,927 |
 | 3 | `cboettig/conservation-policy` | Conservation Policy Spending in Federal Legislation | https://source.coop/cboettig/conservation-policy | `Inflation_Reduction_Act_Projects.parquet` | 1.0.0 | `geometry` | 813 |
 | 4 | `cboettig/fire` | Wildfire Boundary Polygons from USGS and CalFire in cloud native formats | https://source.coop/cboettig/fire | `calfire-2024/firep.parquet` | 1.0.0 | `shape` | 22,810 |
